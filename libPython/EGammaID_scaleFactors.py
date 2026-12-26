@@ -3,11 +3,15 @@
 import sys,os
 from math import sqrt
 import ROOT as rt
-import CMS_lumi, tdrstyle
 
-from efficiencyUtils import efficiency
-from efficiencyUtils import efficiencyList
-import efficiencyUtils as effUtil
+# allow running this file directly: python3 libPython/EGammaID_scaleFactors.py
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import libPython.CMS_lumi as CMS_lumi
+import libPython.tdrstyle as tdrstyle
+from libPython.efficiencyUtils import efficiency
+from libPython.efficiencyUtils import efficiencyList
+import libPython.efficiencyUtils as effUtil
 
 tdrstyle.setTDRStyle()
 
@@ -278,12 +282,12 @@ def diagnosticErrorPlot( effgr, ierror, nameout ):
 
 
 def doEGM_SFs(filein, lumi, axis = ['pT','eta'] ):
-    print " Opening file: %s (plot lumi: %3.1f)" % ( filein, lumi )
+    print(" Opening file: %s (plot lumi: %3.1f)" % ( filein, lumi ))
     CMS_lumi.lumi_13TeV = "%+3.1f fb^{-1}" % lumi 
 
     nameOutBase = filein 
     if not os.path.exists( filein ) :
-        print 'file %s does not exist' % filein
+        print('file %s does not exist' % filein)
         sys.exit(1)
 
 
@@ -311,7 +315,7 @@ def doEGM_SFs(filein, lumi, axis = ['pT','eta'] ):
     effGraph.symmetrizeSystVsEta()
     effGraph.combineSyst()
 
-    print " ------------------------------- "
+    print(" ------------------------------- ")
 
     customEtaBining = []
     customEtaBining.append( (0.000,0.900))
@@ -339,12 +343,12 @@ def doEGM_SFs(filein, lumi, axis = ['pT','eta'] ):
                               pdfout, 
                               xAxis = axis[1], yAxis = axis[0] )
 
-    print 'passing c2D.cd(1)...'
+    print('passing c2D.cd(1)...')
     h2EffData = effGraph.ptEtaScaleFactor_2DHisto(-3)
     h2EffMC   = effGraph.ptEtaScaleFactor_2DHisto(-2)  #aqui casca
     h2SF      = effGraph.ptEtaScaleFactor_2DHisto(-1)  #y aqui
     h2Error   = effGraph.ptEtaScaleFactor_2DHisto( 0)  ## only error bars
-    print 'paso...'
+    print('paso...')
 
     rt.gStyle.SetPalette(1)
     rt.gStyle.SetPaintTextFormat('1.3f');
@@ -402,7 +406,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.txtFile is None:
-        print ' - Needs EGM txt file as input'
+        print(' - Needs EGM txt file as input')
         sys.exit(1)
     
 

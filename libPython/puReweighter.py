@@ -4,12 +4,6 @@ import sys
 import argparse
 import os
 
-print '** puReweighter requires root_numpy.'
-print '** To install on lxplus: '
-print 'pip install --user root_numpy'
-from root_numpy import  tree2array, array2tree
-
-
 customWeights_17Nov2017MCv2 = {
 
     '2017_runB' : [ 2.78721e-09,
@@ -216,12 +210,12 @@ rhoDataEpoch = {
 
 def reweight( sample, puType = 0,useCustomW=False  ):
     if sample.path is None:
-        print '[puReweighter]: Need to know the MC tree (option --mcTree or sample.path)'
+        print('[puReweighter]: Need to know the MC tree (option --mcTree or sample.path)')
         sys.exit(1)
     
 
 ### create a tree with only weights that will be used as friend tree for reweighting different lumi periods
-    print 'Opening mc file: ', sample.path[0]
+    print('Opening mc file: ', sample.path[0])
     fmc = rt.TFile(sample.path[0],'read')
     tmc = None
     if sample.tnpTree is None:
@@ -242,7 +236,7 @@ def reweight( sample, puType = 0,useCustomW=False  ):
         hmc.Scale(1/hmc.Integral())
         for ib in range(1,hmc.GetNbinsX()+1):
             puMCnVtx.append( hmc.GetBinContent(ib) )
-        print 'len nvtxMC = ',len(puMCnVtx)
+        print('len nvtxMC = ',len(puMCnVtx))
 
     elif puType == 2 :
         hmc   = rt.TH1F('hMC_rho'  ,'MC #rho'  , 75,-0.5,74.5)
@@ -250,7 +244,7 @@ def reweight( sample, puType = 0,useCustomW=False  ):
         hmc.Scale(1/hmc.Integral())
         for ib in range(1,hmc.GetNbinsX()+1):
             puMCrho.append( hmc.GetBinContent(ib) )
-        print 'len rhoMC = ',len(puMCrho)
+        print('len rhoMC = ',len(puMCrho))
     
 
     puDataDist = {}
@@ -272,11 +266,12 @@ def reweight( sample, puType = 0,useCustomW=False  ):
         for ipu in range(len(puMC[puMCscenario])):
             ibin_pu  = puDataDist[pu].GetXaxis().FindBin(ipu+0.00001)
             puDataArray[pu].append(puDataDist[pu].GetBinContent(ibin_pu))
-        print 'puData[%s] length = %d' % (pu,len(puDataArray[pu]))
+        print('puData[%s] length = %d' % (pu,len(puDataArray[pu])))
         fpu.Close()
         weights[pu] = []
 
-    mcEvts = tree2array( tmc, branches = ['weight','truePU','event_nPV','rho'] )
+    mcEvts = rt.RDataFrame(tmc).AsNumpy(['weight','truePU','event_nPV','rho'])
+    nMcEvts = len(mcEvts['weight'])
 
 
     pumc = puMC[puMCscenario]
@@ -285,12 +280,12 @@ def reweight( sample, puType = 0,useCustomW=False  ):
     else            :  pumc = puMC[puMCscenario]
 
     puMax = len(pumc)
-    print '-> nEvtsTot ', len(mcEvts)
+    print('-> nEvtsTot ', nMcEvts)
 #    print "--------------------------" 
-    for ievt in xrange(len(mcEvts)):
-        if ievt%100000 == 0 :            print 'iEvt:',ievt
+    for ievt in range(nMcEvts):
+        if ievt%100000 == 0 :            print('iEvt:',ievt)
 #        print 'iEvt:',ievt
-        evt = mcEvts[ievt]
+        evt = { name : mcEvts[name][ievt] for name in mcEvts }
         for pu in epochKeys:
 #            print pu
 #            customWeights=customWeights_17Nov2017MCv2[pu]
@@ -299,16 +294,16 @@ def reweight( sample, puType = 0,useCustomW=False  ):
             pum = -1
             pud = -1
             if puType == 1 and evt['event_nPV'] < puMax:
-                pud = puDataArray[pu][evt['event_nPV']]
-                pum = pumc[evt['event_nPV']]
+                pud = puDataArray[pu][int(evt['event_nPV'])]
+                pum = pumc[int(evt['event_nPV'])]
             if puType == 2 and int(evt['rho']) < puMax:
                 pud = puDataArray[pu][int(evt['rho'])]
                 pum = pumc[int(evt['rho'])]
             elif puType == 0:
 #                if ievt%1000: print pu, evt['truePU']
                 if evt['truePU']> 0 and evt['truePU']<99: 
-                    pud = puDataArray[pu][evt['truePU']] 
-                    pum = pumc[evt['truePU']]
+                    pud = puDataArray[pu][int(evt['truePU'])] 
+                    pum = pumc[int(evt['truePU'])]
             puw = 0
             if pum > 0: 
                 puw  = pud/pum
@@ -316,7 +311,7 @@ def reweight( sample, puType = 0,useCustomW=False  ):
             if useCustomW:
                 puw=0
                 if  evt['truePU']> 0 and evt['truePU']<97:
-                    puw = customWeights[evt['truePU']]
+                    puw = customWeights[int(evt['truePU'])]
                 
 #                    print evt['truePU'],puw
 
@@ -330,8 +325,14 @@ def reweight( sample, puType = 0,useCustomW=False  ):
 
     for pu in epochKeys:
         treeWeight = rt.TTree('weights_%s'%pu,'tree with weights')
-        wpuarray = np.array(weights[pu],dtype=[('PUweight',float),('totWeight',float)])
-        array2tree( wpuarray, tree = treeWeight )
+        puWeight  = np.zeros(1,dtype=float)
+        totWeight = np.zeros(1,dtype=float)
+        treeWeight.Branch('PUweight' , puWeight , 'PUweight/D' )
+        treeWeight.Branch('totWeight', totWeight, 'totWeight/D')
+        for puw, totw in weights[pu]:
+            puWeight[0]  = puw
+            totWeight[0] = totw
+            treeWeight.Fill()
         treeWeight.Write()
 
     newFile.Close()    

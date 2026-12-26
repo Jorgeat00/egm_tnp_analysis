@@ -17,13 +17,13 @@ flags=(
 
 for flag in ${flags[@]}; do
     echo $flag
-#    python tnpEGM_fitter.py  $script --flag $flag --createBins
-#    python tnpEGM_fitter.py  $script --flag $flag --createHists
-    python tnpEGM_fitter.py  $script --flag $flag --doFit
-    python tnpEGM_fitter.py  $script --flag $flag --doFit --mcSig --altSig
-    python tnpEGM_fitter.py  $script --flag $flag --doFit --altSig
-    python tnpEGM_fitter.py  $script --flag $flag --doFit --altBkg
-    python tnpEGM_fitter.py  $script --flag $flag --sumUp
+#    python3 tnpEGM_fitter.py  $script --flag $flag --createBins
+#    python3 tnpEGM_fitter.py  $script --flag $flag --createHists
+    python3 tnpEGM_fitter.py  $script --flag $flag --doFit
+    python3 tnpEGM_fitter.py  $script --flag $flag --doFit --mcSig --altSig
+    python3 tnpEGM_fitter.py  $script --flag $flag --doFit --altSig
+    python3 tnpEGM_fitter.py  $script --flag $flag --doFit --altBkg
+    python3 tnpEGM_fitter.py  $script --flag $flag --sumUp
 done
 
 

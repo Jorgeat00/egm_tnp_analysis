@@ -86,7 +86,7 @@ class efficiency:
         #print 'systAltTagSelec : %1.3f'%(self.syst[5])
 
         self.systCombined = math.sqrt(self.systCombined)
-        print 'Combined error: %1.3f, averageEffData %1.3f, averageEffMC, %1.3f'%(self.systCombined,averageEffData,averageEffMC)
+        print('Combined error: %1.3f, averageEffData %1.3f, averageEffMC, %1.3f'%(self.systCombined,averageEffData,averageEffMC))
 
 
     def __add__(self,eff):
@@ -156,7 +156,7 @@ class efficiencyList:
 
     
     def addEfficiency( self, eff ):
-        if not self.effList.has_key(eff.ptBin):
+        if eff.ptBin not in self.effList:
             self.effList[eff.ptBin] = {}
         self.effList[eff.ptBin][eff.etaBin] = eff
 
@@ -187,8 +187,8 @@ class efficiencyList:
                         self.effList[ptBin][etaBinPlus ].combineSyst(averageData,averageMC)
 #                        self.effList[ptBin][etaBinMinus].combineSyst(effMinus.effData,effMinus.effMC)
 #                        self.effList[ptBin][etaBinPlus ].combineSyst(effPlus.effData,effPlus.effMC)
-                        print 'syst 1 [-] (etaBin: %1.3f,%1.3f) ; (ptBin: %3.0f,%3.0f): %f '% (etaBin[0],etaBin[1],ptBin[0],ptBin[1],self.effList[ptBin][etaBinMinus].syst[1])
-                        print 'syst 1 [+] (etaBin: %1.3f,%1.3f) ; (ptBin: %3.0f,%3.0f): %f '% (etaBin[0],etaBin[1],ptBin[0],ptBin[1],self.effList[ptBin][etaBinPlus] .syst[1])
+                        print('syst 1 [-] (etaBin: %1.3f,%1.3f) ; (ptBin: %3.0f,%3.0f): %f '% (etaBin[0],etaBin[1],ptBin[0],ptBin[1],self.effList[ptBin][etaBinMinus].syst[1]))
+                        print('syst 1 [+] (etaBin: %1.3f,%1.3f) ; (ptBin: %3.0f,%3.0f): %f '% (etaBin[0],etaBin[1],ptBin[0],ptBin[1],self.effList[ptBin][etaBinPlus] .syst[1]))
                         
 
                         
@@ -238,17 +238,17 @@ class efficiencyList:
                             else:
                                 #averageSyst = (effPlus.altEff[isyst] +  effMinus.altEff[isyst]) / 2
                                 averageSyst = (effPlus.altEff[isyst])
-                                print "issue, I am averaging but the efficiencies are quite different in 2 etaBins"
-                                print " --- syst: ", isyst
-                                print str(self.effList[ptBin][etaBinPlus ])
+                                print("issue, I am averaging but the efficiencies are quite different in 2 etaBins")
+                                print(" --- syst: ", isyst)
+                                print(str(self.effList[ptBin][etaBinPlus ]))
                                 #print str(self.effList[ptBin][etaBinMinus])
-                                print "   eff[+] = ",  self.effList[ptBin][etaBinPlus ].altEff[isyst]
+                                print("   eff[+] = ",  self.effList[ptBin][etaBinPlus ].altEff[isyst])
                                 #print "   eff[-] = ",  self.effList[ptBin][etaBinMinus].altEff[isyst]                                
                                 self.effList[ptBin][etaBinPlus ].altEff[isyst] = averageSyst
                                 #self.effList[ptBin][etaBinMinus].altEff[isyst] = averageSyst
 
     def ptEtaScaleFactor_2DHisto(self, onlyError, relError = False):
-        print 'Entering the function...'
+        print('Entering the function...')
 #        self.symmetrizeSystVsEta()
         #self.combineSyst()
 
@@ -269,8 +269,8 @@ class efficiencyList:
 
         xbins.sort()
         ybins.sort()
-        print 'xbins ', xbins
-        print 'ybins ', ybins
+        print('xbins ', xbins)
+        print('ybins ', ybins)
         ## transform to numpy array for ROOT
         xbinsTab = np.array(xbins)
         ybinsTab = np.array(ybins)
@@ -296,8 +296,8 @@ class efficiencyList:
 
 
         #import os
-        print 'hname = ', hname
-        print 'htitle = ', htitle
+        print('hname = ', hname)
+        print('htitle = ', htitle)
         '''
         print 'xbinsTab = ', xbinsTab
         print 'ybinsTab = ', ybinsTab
@@ -313,7 +313,7 @@ class efficiencyList:
         h2 = rt.TH2F(hname,htitle,  len(xbinsTab)-1 , xbinsTab, len(ybinsTab)-1,ybinsTab)
         #h2 = rt.TH2F(hname,htitle,  len(xbins)-1 , xbins[0], xbins[len(xbins)-1], len(ybins)-1,ybins[0], ybins[len(ybins)-1])
 
-        print 'Llega!!!'
+        print('Llega!!!')
         ## init histogram efficiencies and errors to 100%
         for ix in range(1,h2.GetXaxis().GetNbins()+1):
             for iy in range(1,h2.GetYaxis().GetNbins()+1):
@@ -322,7 +322,7 @@ class efficiencyList:
         
         for ix in range(1,h2.GetXaxis().GetNbins()+1):
             for iy in range(1,h2.GetYaxis().GetNbins()+1):
-                print 'Checking Bins (ix, iy: %1.3f,%1.3f))'% (ix,iy)
+                print('Checking Bins (ix, iy: %1.3f,%1.3f))'% (ix,iy))
                 for ptBin in self.effList.keys():
                     if h2.GetYaxis().GetBinLowEdge(iy) < ptBin[0] or h2.GetYaxis().GetBinUpEdge(iy) > ptBin[1]:
                         #print '>>> pT Values: %1.3f,%1.3f,%1.3f,%1.3f '%(h2.GetYaxis().GetBinLowEdge(iy), ptBin[0], h2.GetYaxis().GetBinUpEdge(iy), ptBin[1])
@@ -367,9 +367,9 @@ class efficiencyList:
                             h2.SetBinError  (ix,iy, 0 )
                         elif onlyError == -1 :
                             h2.SetBinContent(ix,iy, self.effList[ptBin][etaBin].effData      / self.effList[ptBin][etaBin].effMC)
-                            print 'BinContent (ix, iy: %1.3f,%1.3f) ; (effData, effMC: %1.3f,%1.3f)'% (ix,iy,self.effList[ptBin][etaBin].effData,self.effList[ptBin][etaBin].effMC)
+                            print('BinContent (ix, iy: %1.3f,%1.3f) ; (effData, effMC: %1.3f,%1.3f)'% (ix,iy,self.effList[ptBin][etaBin].effData,self.effList[ptBin][etaBin].effMC))
                             h2.SetBinError  (ix,iy, self.effList[ptBin][etaBin].systCombined / averageMC )
-                            print 'Error BinContent (ix, iy: %1.3f,%1.3f) ; (systCombined/averageMC: %1.3f)'% (ix,iy,self.effList[ptBin][etaBin].systCombined/averageMC)
+                            print('Error BinContent (ix, iy: %1.3f,%1.3f) ; (systCombined/averageMC: %1.3f)'% (ix,iy,self.effList[ptBin][etaBin].systCombined/averageMC))
 
                         if onlyError   == 0 :
                                 h2.SetBinContent(ix,iy, self.effList[ptBin][etaBin].systCombined      / averageMC  )
@@ -391,7 +391,7 @@ class efficiencyList:
         #self.combineSyst()
         listOfGraphs = {}
 
-        print ' --- loop over pt and eta bins --- '
+        print(' --- loop over pt and eta bins --- ')
         loop = 0
         for ptBin in self.effList.keys():
             for etaBin in self.effList[ptBin].keys():
@@ -413,7 +413,7 @@ class efficiencyList:
                         effAverage = effPlus + effMinus
 
                         
-                    if not listOfGraphs.has_key(etaBin):                        
+                    if etaBin not in listOfGraphs:                        
                         ### init average efficiency 
                         listOfGraphs[etaBin] = []
 
@@ -483,7 +483,7 @@ class efficiencyList:
         
         for ptBin in self.effList.keys():
             for etaBin in self.effList[ptBin].keys():
-                if not listOfGraphs.has_key(ptBin):                        
+                if ptBin not in listOfGraphs:                        
                     ### init average efficiency 
                     listOfGraphs[ptBin] = []
 

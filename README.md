@@ -1,6 +1,22 @@
 # egm_tnp_analysis
 
-## General note on installation
+## Installation on AL9 with CMSSW_15 (python3)
+
+The code runs with python3 and ROOT 6.32, both provided by CMSSW_15. On an AL9 machine (e.g. lxplus9):
+
+    export SCRAM_ARCH=el9_amd64_gcc12
+    cmsrel CMSSW_15_0_9
+    cd CMSSW_15_0_9/src
+    cmsenv
+    git clone -b python3 https://github.com/Jorgeat00/egm_tnp_analysis.git
+    cd egm_tnp_analysis
+    make
+
+Next time, just run `cmsenv` before using it. Run `make clean && make` after changing the CMSSW release.
+Use `python3` instead of `python` in the commands below. The etc/scripts/setup*.sh files are for old releases and are not needed.
+
+
+## General note on installation (old releases, python2)
 
 This code can in principle run on your laptop but you need ROOT 6.10 or higher and RooFit installed to use some advanced features when creating histograms.
 The easiest thing to do is to set the environement in a 10_1_X release:

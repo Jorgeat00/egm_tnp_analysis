@@ -20,6 +20,15 @@
 #pragma link C++ class std::vector<std::string>+;
 #endif
 
+/// ROOT 6.32 changed the default RooFit evaluation engine. Keep the previous one:
+/// same algorithm as in older releases, and faster for these custom pdfs
+#include "RVersion.h"
+#if ROOT_VERSION_CODE >= ROOT_VERSION(6,32,0)
+#define TNP_EVAL_BACKEND EvalBackend::Legacy()
+#else
+#define TNP_EVAL_BACKEND RooCmdArg::none()
+#endif
+
 using namespace RooFit;
 using namespace std;
 
@@ -154,7 +163,8 @@ void tnpFitter::fits(bool mcTruth,string title) {
   /// FC: I don't know why but the integral is done over the full range in the fit not on the reduced range
   _work->var("x")->setRange(_xFitMin,_xFitMax);
   _work->var("x")->setRange("fitMassRange",_xFitMin,_xFitMax);
-  RooFitResult* resPass = pdfPass->fitTo(*_work->data("hPass"),Minos(_useMinos),SumW2Error(kTRUE),Save(),Range("fitMassRange"));
+  /// recent ROOT refuses to fit if Minos and SumW2Error are both requested (and returns a null result)
+  RooFitResult* resPass = pdfPass->fitTo(*_work->data("hPass"),Minos(_useMinos),SumW2Error(!_useMinos),Save(),Range("fitMassRange"),TNP_EVAL_BACKEND);
   //RooFitResult* resPass = pdfPass->fitTo(*_work->data("hPass"),Minos(_useMinos),SumW2Error(kTRUE),Save());
   if( _fixSigmaFtoSigmaP ) {
     _work->var("sigmaF")->setVal( _work->var("sigmaP")->getVal() );
@@ -163,7 +173,7 @@ void tnpFitter::fits(bool mcTruth,string title) {
 
   _work->var("sigmaF")->setVal(_work->var("sigmaP")->getVal());
   _work->var("sigmaF")->setRange(0.8* _work->var("sigmaP")->getVal(), 3.0* _work->var("sigmaP")->getVal());
-  RooFitResult* resFail = pdfFail->fitTo(*_work->data("hFail"),Minos(_useMinos),SumW2Error(kTRUE),Save(),Range("fitMassRange"));
+  RooFitResult* resFail = pdfFail->fitTo(*_work->data("hFail"),Minos(_useMinos),SumW2Error(!_useMinos),Save(),Range("fitMassRange"),TNP_EVAL_BACKEND);
   //RooFitResult* resFail = pdfFail->fitTo(*_work->data("hFail"),Minos(_useMinos),SumW2Error(kTRUE),Save());
 
 

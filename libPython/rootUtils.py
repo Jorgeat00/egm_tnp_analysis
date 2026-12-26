@@ -1,6 +1,7 @@
 import ROOT as rt
 import math
-from fitUtils import *
+from ctypes import c_double
+from libPython.fitUtils import *
 #from fitSimultaneousUtils import *
 
 
@@ -34,12 +35,12 @@ def getAllEffi( info, bindef ):
         hF = rootfile.Get('%s_Fail'%bindef['name'])
         bin1 = 1
         bin2 = hP.GetXaxis().GetNbins()
-        eP = rt.Double(-1.0)
-        eF = rt.Double(-1.0)
+        eP = c_double(-1.0)
+        eF = c_double(-1.0)
         nP = hP.IntegralAndError(bin1,bin2,eP)
         nF = hF.IntegralAndError(bin1,bin2,eF)
 
-        effis['mcNominal'] = computeEffi(nP,nF,eP,eF)
+        effis['mcNominal'] = computeEffi(nP,nF,eP.value,eF.value)
         rootfile.Close()
     else: effis['mcNominal'] = [-1,-1]
 
@@ -49,12 +50,12 @@ def getAllEffi( info, bindef ):
         hF = rootfile.Get('%s_Fail'%bindef['name'])
         bin1 = 1
         bin2 = hP.GetXaxis().GetNbins()
-        eP = rt.Double(-1.0)
-        eF = rt.Double(-1.0)
+        eP = c_double(-1.0)
+        eF = c_double(-1.0)
         nP = hP.IntegralAndError(bin1,bin2,eP)
         nF = hF.IntegralAndError(bin1,bin2,eF)
 
-        effis['tagSel'] = computeEffi(nP,nF,eP,eF)
+        effis['tagSel'] = computeEffi(nP,nF,eP.value,eF.value)
         rootfile.Close()
     else: effis['tagSel'] = [-1,-1]
         
@@ -64,12 +65,12 @@ def getAllEffi( info, bindef ):
         hF = rootfile.Get('%s_Fail'%bindef['name'])
         bin1 = 1
         bin2 = hP.GetXaxis().GetNbins()
-        eP = rt.Double(-1.0)
-        eF = rt.Double(-1.0)
+        eP = c_double(-1.0)
+        eF = c_double(-1.0)
         nP = hP.IntegralAndError(bin1,bin2,eP)
         nF = hF.IntegralAndError(bin1,bin2,eF)
 
-        effis['mcAlt'] = computeEffi(nP,nF,eP,eF)
+        effis['mcAlt'] = computeEffi(nP,nF,eP.value,eF.value)
         rootfile.Close()
     else: effis['mcAlt'] = [-1,-1]
 

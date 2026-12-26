@@ -29,7 +29,7 @@ def createWorkspaceForAltSig( sample, tnpBin, tnpWorkspaceParam ):
         for par in cbNList:
             for ip in range(len(tnpWorkspaceParam)):
                 x=re.compile('%s.*?' % par)
-                listToRM = filter(x.match, tnpWorkspaceParam)
+                listToRM = list(filter(x.match, tnpWorkspaceParam))
                 for ir in listToRM :
                     print ('**** remove', ir)
                     tnpWorkspaceParam.remove(ir)                    
@@ -55,7 +55,7 @@ def createWorkspaceForAltSig( sample, tnpBin, tnpWorkspaceParam ):
         for par in listOfParam:
             if pName == par:
                 x=re.compile('%s.*?' % pName)
-                listToRM = filter(x.match, tnpWorkspaceParam)
+                listToRM = list(filter(x.match, tnpWorkspaceParam))
                 for ir in listToRM :
                     tnpWorkspaceParam.remove(ir)                    
                 tnpWorkspaceParam.append( '%s[%2.3f]' % (pName,fitPar[ipar].getVal()) )
@@ -68,7 +68,7 @@ def createWorkspaceForAltSig( sample, tnpBin, tnpWorkspaceParam ):
         for par in listOfParam:
             if pName == par:
                 x=re.compile('%s.*?' % pName)
-                listToRM = filter(x.match, tnpWorkspaceParam)
+                listToRM = list(filter(x.match, tnpWorkspaceParam))
                 for ir in listToRM :
                     tnpWorkspaceParam.remove(ir)
                 tnpWorkspaceParam.append( '%s[%2.3f]' % (pName,fitPar[ipar].getVal()) )
